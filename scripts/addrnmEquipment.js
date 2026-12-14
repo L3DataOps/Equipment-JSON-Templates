@@ -340,6 +340,86 @@ const notes = prompt("Enter notes (Special instructions, quirks, etc.): ").trim(
 const email = manageEmails(selectedCustomer.email);
 
 
+// =======================
+// RESPONSE ACTION
+// =======================
+
+let responseAction;
+
+while (true) {
+  console.log("\n=======================");
+  console.log("ENTER RESPONSE ACTION");
+  console.log("=======================\n");
+
+  console.log("1. Single response string (Applies to NWS, Consoles, and any other piece of equipment that the response action varies)");
+  console.log("2. Separate Critical, Major, and Minor responses");
+
+  const responseChoice = prompt("\nEnter selection: ").trim();
+
+  
+  // OPTION 1: SINGLE STRING
+
+  if (responseChoice === "1") {
+    const defaultResponse =
+      "Response actions may vary depending on the specific conditions and circumstances. Refer to the Alarm Matrix for the appropriate response.";
+
+    console.log("\nGENERAL RESPONSE ACTION");
+    console.log("-----------------------------------------------------------------");
+    console.log("For NWS, Consoles, and equipment where the response action varies by alarm condition, use the following standard response:");
+    console.log("\n" + defaultResponse);
+    console.log("-----------------------------------------------------------------");
+    console.log("\nPress ENTER to use the standard response.");
+    console.log("Or type a custom response if required for this customer.");
+
+    const customResponse = prompt("\nResponse action: ").trim();
+
+    responseAction = customResponse || defaultResponse;
+
+    console.log("\n✅ Response action selected:");
+    console.log(responseAction);
+
+    break;
+  }
+
+  
+  // OPTION 2: CRITICAL / MAJOR / MINOR
+
+  if (responseChoice === "2") {
+    console.log("\nCRITICAL / MAJOR / MINOR RESPONSE ACTIONS");
+    console.log("-----------------------------------------------------------------");
+    console.log("\nFormatting instructions:");
+    console.log("- Enter the response action first.");
+    console.log("- Add ' -- ' followed by the contact information, separating multiple contacts with ' / '");
+    console.log("\nEXAMPLE: Email the Work order to the Distribution List. Call the Customer Technician & Eastern Communications immediately. -- Eastern Communications (718) 729-2044 Option 4 / Guy Sterling 443-365-3492.");
+    console.log("-----------------------------------------------------------------");
+    console.log("\nEnter the response action for each severity:");
+    
+
+    const alarmMatrixReminder =
+      "~~***Always refer to and verify the Alarm Matrix to determine the appropriate response action for the specific alarm condition.***";
+
+    const critical = prompt("\nCritical response: ").trim();
+    const major = prompt("\nMajor response: ").trim();
+    const minor = prompt("\nMinor response: ").trim();
+
+    if (!critical || !major || !minor) {
+      console.log("\n❌ All three responses are required. Try again.");
+      continue;
+    }
+
+    responseAction = {
+      Critical: critical + alarmMatrixReminder,
+      Major: major + alarmMatrixReminder,
+      Minor: minor + alarmMatrixReminder
+    };
+
+    break;
+  }
+
+
+  console.log("\n❌ Invalid selection. Enter 1 or 2.");
+}
+
 const lastEditedBy = selectFromList(
   userOptions,
   "Enter user: ",
@@ -347,6 +427,7 @@ const lastEditedBy = selectFromList(
   "_id",
   { multi: false }
 );
+
 
 // =======================
 // BUILD ENTRY
@@ -363,6 +444,7 @@ const newEntry = {
   equipmentName,
   equipmentID,
   orderNumber,
+  responseAction,
   lastEditedBy,
   lastEditedTimestamp: new Date().toISOString()
 };
